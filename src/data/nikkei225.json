@@ -5,7 +5,7 @@
   "currency": "JPY",
   "source": "Yahoo Finance (chart API)",
   "sourceUrl": "https://finance.yahoo.com/quote/^N225",
-  "retrievedAt": "2026-11-25",
+  "retrievedAt": "2026-12-22",
   "notes": [
     "価格指数（配当を含まない）",
     "配当込み指数の無料月次データが取得できないため、配当込みモードでも価格ベースで計算する",
@@ -3529,7 +3529,14 @@
     {
       "month": "2026-10",
       "buy": 62972.02,
-      "close": 58644.63,
+      "close": 60070.75,
+      "adjBuy": null,
+      "adjClose": null
+    },
+    {
+      "month": "2026-11",
+      "buy": 60045.94,
+      "close": 60482.35,
       "adjBuy": null,
       "adjClose": null
     }
