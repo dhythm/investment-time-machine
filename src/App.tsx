@@ -1,3 +1,4 @@
+import { downloadShareImage, type ShareImageModel } from './lib/shareImage'
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react'
 import { datasets, datasetYearRange, fxDataset, indexColors } from './data'
 import { monthLabel } from './lib/format'
@@ -182,6 +183,57 @@ function ScenarioComparison({ first, second }: { first: Scenario; second: Scenar
   </>
 }
 
+function imageScenario({ entries }: Scenario, p: Params, prefix = '') {
+  const { points } = entries[0].result
+  const last = points.at(-1)
+  const period = last ? `${monthLabel(points[0].month)}〜${monthLabel(last.month)}` : '対象データなし'
+  const names = entries.map(({ dataset, weight }) => entries.length === 1 ? dataset.name :
+    `${dataset.name} ${Number((weight * 100).toFixed(2))}%`).join('・')
+  const amount = yen(p.monthlyAmount)
+  const settings = [
+    p.frequency === 'monthly' ? `毎月${amount}` : `${p.frequency === 'yearly' ? '年1回' : '隔月'}（月額換算${amount}）`,
+    p.basis === 'price' ? '価格のみ' : '配当込み',
+    p.fxMode === 'jpy' && entries.some(e => e.dataset.currency === 'USD') && '円建て',
+    p.tax && '税金あり',
+    p.feeRate > 0 && `信託報酬${p.feeRate}%`,
+    p.inflation && `インフレ調整${p.inflationRate}%`,
+    p.withdrawalYears > 0 && `取り崩し${p.withdrawalYears}年・毎月${yen(p.withdrawalAmount)}`,
+  ]
+  return {
+    period: prefix + period,
+    conditions: [prefix + (prefix ? `${p.startYear}年開始` : period) + '／' + names, prefix + settings.filter(Boolean).join('／')],
+  }
+}
+
+function imageModel(first: Scenario, params: Params, second: Scenario | null, paramsB: Params): ShareImageModel {
+  const title = '投資タイムマシン'
+  const a = imageScenario(first, params, second ? 'A　' : '')
+  if (second) {
+    const b = imageScenario(second, paramsB, 'B　')
+    const rows = [first, second].flatMap((scenario, i) => {
+      const { metrics } = comparisonData(scenario)
+      return ['最終評価額（合計）', '元本合計', '損益', '損益率'].map((label, j) =>
+        ({ label: (i ? 'B　' : 'A　') + label, value: metrics[j] }))
+    })
+    return { title, conditions: [...a.conditions, ...b.conditions], period: a.period + ' ／ ' + b.period, rows }
+  }
+  const rows = first.entries.flatMap(({ dataset, result: { summary: s } }) => {
+    const gain = (s.gain > 0 ? '+' : '') + yen(s.gain)
+    if (first.entries.length > 1) return [
+      { label: dataset.name, value: '最終評価額　' + yen(s.finalValue) },
+      { label: '元本・損益', value: `元本 ${yen(s.totalPrincipal)}　損益 ${gain}` },
+    ]
+    return [
+      { label: '最終評価額', value: yen(s.finalValue) },
+      { label: '元本合計', value: yen(s.totalPrincipal) },
+      { label: '損益', value: gain },
+      { label: '損益率', value: (s.gain > 0 ? '+' : '') + (s.gainRate * 100).toFixed(2) + '%' },
+      { label: '積立回数', value: s.months + '回' },
+    ]
+  })
+  return { title, ...a, rows }
+}
+
 function App() {
   const [params, setParams] = useState(() => parseParams(location.search))
   const [initialB] = useState(() => parseScenarioB(location.search))
@@ -197,6 +249,15 @@ function App() {
     (paramsB.fxMode === 'jpy' && second?.selected.some(dataset => dataset.currency === 'USD'))
   const query = buildParams(params) + (compare ? `&cmp=1&${buildScenarioB(paramsB)}` : '')
   useEffect(() => { history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`) }, [query])
+
+  async function saveImage() {
+    try {
+      await downloadShareImage(imageModel(first, params, second, paramsB))
+      setNotice({ query, text: '画像を保存しました' })
+    } catch {
+      setNotice({ query, text: '画像の保存に失敗しました' })
+    }
+  }
 
   async function copyLink() {
     try {
@@ -217,7 +278,7 @@ function App() {
           {compare && <div><h3 className="scenario-b">シナリオB</h3><ScenarioControls params={paramsB} onChange={setParamsB}/></div>}
         </div>
       </section>
-      <section><div className="result-heading"><h2><small>02</small>シミュレーション結果</h2><div className="share"><span role="status">{notice.query === query && notice.text}</span><button onClick={copyLink}>リンクをコピー</button></div></div>
+      <section><div className="result-heading"><h2><small>02</small>シミュレーション結果</h2><div className="share"><span role="status">{notice.query === query && notice.text}</span><button onClick={copyLink}>リンクをコピー</button><button onClick={saveImage}>結果を画像で保存</button></div></div>
         {second ? <>
           <ResultNotes params={params} prefix="シナリオA："/>
           <ResultNotes params={paramsB} prefix="シナリオB："/>
