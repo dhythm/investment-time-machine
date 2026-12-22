@@ -5,7 +5,7 @@
   "currency": "JPY",
   "source": "Yahoo Finance (chart API)",
   "sourceUrl": "https://finance.yahoo.com/quote/1305.T",
-  "retrievedAt": "2026-11-25",
+  "retrievedAt": "2026-12-22",
   "notes": [
     "TOPIX指数そのものの無料月次データが取得できないため、TOPIX連動ETF「ダイワ上場投信-TOPIX（1305）」の市場価格で代替（1306は分割で価格系列が不連続だったため1305を採用）",
     "ETFの価格ベース（分配金を含まない）。信託報酬等の影響を受けうる",
@@ -585,7 +585,7 @@
       "buy": 1375,
       "close": 1379,
       "adjBuy": 1080.47,
-      "adjClose": 1083.62
+      "adjClose": 1083.61
     },
     {
       "month": "2014-10",
@@ -1214,7 +1214,7 @@
       "month": "2022-03",
       "buy": 2058,
       "close": 2022,
-      "adjBuy": 1844.01,
+      "adjBuy": 1844,
       "adjClose": 1811.75
     },
     {
@@ -1312,7 +1312,7 @@
       "month": "2023-05",
       "buy": 2276,
       "close": 2448.5,
-      "adjBuy": 2089.31,
+      "adjBuy": 2089.32,
       "adjClose": 2247.67
     },
     {
@@ -1598,9 +1598,16 @@
     {
       "month": "2026-10",
       "buy": 4183,
-      "close": 4008,
+      "close": 4128,
       "adjBuy": 4183,
-      "adjClose": 4008
+      "adjClose": 4128
+    },
+    {
+      "month": "2026-11",
+      "buy": 4119,
+      "close": 4084,
+      "adjBuy": 4119,
+      "adjClose": 4084
     }
   ]
 }
